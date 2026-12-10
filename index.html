@@ -182,9 +182,52 @@ input[type=range]{accent-color:var(--brand)}
 .star{white-space:nowrap;display:inline-block}
 @media(max-width:560px){.hero{grid-template-columns:minmax(0,1fr);justify-items:center;text-align:left}.dd{width:120px;margin-bottom:-6px}.bubble::before{left:50%;top:-9px;margin-left:-11px}.bubble{width:100%}#mic:not(.on) #micT{display:none}}
 @media(prefers-reduced-motion:reduce){.dd img{animation:none}}
+
+/* ── 디자인 2 ── */
+.glow{position:fixed;inset:0;z-index:-1;overflow:hidden;pointer-events:none}
+.glow i{position:absolute;border-radius:50%;filter:blur(90px);opacity:.38;transition:background-color 1.2s ease}
+.glow .g1{width:56vmax;height:56vmax;left:-14vmax;top:-20vmax;background:var(--accent)}
+.glow .g2{width:46vmax;height:46vmax;right:-16vmax;top:30vh;background:var(--brand2);opacity:.22}
+body{background-image:none}
+.hero{grid-template-columns:auto minmax(0,1fr);gap:clamp(8px,2vw,24px)}
+.dd{width:clamp(150px,19vw,220px)}
+.dd::before{background:radial-gradient(circle at 42% 38%,#fff 0,color-mix(in srgb,var(--accent) 30%,#fff) 38%,color-mix(in srgb,var(--accent) 45%,transparent) 62%,transparent 72%);transition:background .8s}
+.bubble{padding:22px 24px 20px;border-radius:30px}
+.bubble::before{top:50%;margin-top:-11px}
+h1{font-size:clamp(30px,4vw,46px)}
+.say{font-size:clamp(16px,1.6vw,19px);line-height:1.45}
+.say.new{color:var(--ink);font-weight:700}
+.ask{padding:7px}
+.ask input{min-height:50px;font-size:17px}
+.ask button{min-height:50px;padding:0 22px}
+#mic{min-width:50px}
+.grid>section,.check{border-radius:32px;background:color-mix(in srgb,var(--card) 88%,transparent);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px)}
+.head{grid-template-columns:150px minmax(0,1fr);column-gap:22px}
+.cover{width:132px;height:132px;position:relative;z-index:1}
+.disc{grid-area:c;width:124px;height:124px;align-self:center;margin-left:26px;border-radius:50%;background:repeating-radial-gradient(circle,#1d1d28 0 2px,#2b2b3a 2px 4px);box-shadow:0 8px 18px -8px rgba(0,0,0,.6);display:grid;place-items:center;transition:margin-left .5s cubic-bezier(.3,1.4,.5,1)}
+.disc span{width:40%;height:40%;border-radius:50%;background:radial-gradient(circle,#fff 0 9%,var(--accent) 10% 100%)}
+body.spinning .disc{margin-left:40px;animation:spin 3.2s linear infinite}
+@keyframes spin{to{transform:rotate(360deg)}}
+.mood{font-size:clamp(30px,3.4vw,40px)}
+.player{background:#000;border-radius:24px}
+.ctrl{justify-content:flex-start;gap:10px;padding:12px 14px}
+.ib{width:46px;height:46px;min-height:46px;padding:0;display:inline-grid;place-items:center;border-radius:50%}
+.ib.big{width:54px;height:54px}
+.ctrl .now{order:-1;flex:1 1 100%;font-weight:700}
+.res{align-items:center;text-align:center;gap:8px}
+.ring{position:relative;width:min(190px,60vw);aspect-ratio:1/1;display:grid;place-items:center}
+.ring svg{position:absolute;inset:0;width:100%;height:100%;transform:rotate(-90deg)}
+.ring circle{fill:none;stroke-width:10;stroke-linecap:round}
+.ring .trk{stroke:rgba(255,255,255,.22)}
+.ring .val{stroke:#fff;stroke-dasharray:327;stroke-dashoffset:327}
+.ring .score{font-size:clamp(56px,6vw,72px)}
+.res .delta,.res .how{max-width:30ch}
+@media(max-width:560px){.hero{grid-template-columns:minmax(0,1fr)}.dd{width:150px}.bubble::before{top:-9px;margin-top:0}.head{grid-template-columns:120px minmax(0,1fr)}.cover{width:104px;height:104px}.disc{width:96px;height:96px;margin-left:20px}body.spinning .disc{margin-left:30px}}
+@media(prefers-reduced-motion:reduce){body.spinning .disc{animation:none}.glow i{transition:none}}
 </style>
 </head>
 <body>
+<div class="glow" aria-hidden="true"><i class="g1"></i><i class="g2"></i></div>
 <main class="band">
   <div class="hero">
     <div class="dd" id="dd"><img src="mascot.png" alt="헤드폰을 쓴 파란 캐릭터 둥둥이" width="168" height="222"></div>
@@ -220,6 +263,7 @@ input[type=range]{accent-color:var(--brand)}
     </section>
     <section aria-live="polite">
       <div class="head">
+        <div class="disc" aria-hidden="true"><span></span></div>
         <svg class="cover" id="cover" viewBox="0 0 100 100" aria-hidden="true"></svg>
         <div>
           <h2 class="mood" id="moodName"></h2>
@@ -234,9 +278,9 @@ input[type=range]{accent-color:var(--brand)}
       <div class="player" id="player" hidden>
         <div class="vid"><div id="yt"></div></div>
         <div class="ctrl">
-          <button type="button" class="ghost" id="prev" aria-label="이전 곡">이전</button>
-          <button type="button" id="pp">일시정지</button>
-          <button type="button" class="ghost" id="next" aria-label="다음 곡">다음</button>
+          <button type="button" class="ghost ib" id="prev" aria-label="이전 곡"><svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 5h2v14H6zM20 5v14L9 12z" fill="currentColor"/></svg></button>
+          <button type="button" class="ib big" id="pp" aria-label="일시정지"><svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 5h3.5v14H7zM13.5 5H17v14h-3.5z" fill="currentColor"/></svg></button>
+          <button type="button" class="ghost ib" id="next" aria-label="다음 곡"><svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true"><path d="M16 5h2v14h-2zM4 5v14l11-7z" fill="currentColor"/></svg></button>
           <span class="now" id="now"></span>
         </div>
       </div>
@@ -262,7 +306,7 @@ input[type=range]{accent-color:var(--brand)}
       </div>
       <div class="res">
         <span class="lbl">오늘 기분 점수</span>
-        <span class="score"><span id="score">0</span><small>/ 99</small></span>
+        <div class="ring"><svg viewBox="0 0 120 120" aria-hidden="true"><circle class="trk" cx="60" cy="60" r="52"/><circle class="val" id="ringV" cx="60" cy="60" r="52"/></svg><span class="score"><span id="score">0</span><small>/99</small></span></div>
         <span class="delta" id="delta">듣기 전·후를 체크하면 나와요</span>
         <span class="how">계산: 기분×5 + (10−스트레스)×4 + 줄어든 스트레스만큼 보너스(최대 9). 스트레스·기분은 말한 단어로 짐작한 값이에요.</span>
       </div>
@@ -360,7 +404,7 @@ map.addEventListener('keydown',e=>{
 });
 // 말 한마디 → 무드·스트레스·점수 알아서
 let stage='before',aiP=null;
-const getAI=()=>Promise.resolve(null);
+
 const clamp=(v,a,b,d)=>{v=Number(v);return Number.isFinite(v)?Math.max(a,Math.min(b,v)):d};
 const POS=['풀렸','풀린','나아','좋아졌','좋아','괜찮','가벼','시원','편해','살 것 같','기분 좋','행복','웃'];
 const NEG=['그대로','여전','더 안 좋','별로','최악','짜증','우울','힘들','피곤','슬퍼','모르겠'];
@@ -382,14 +426,15 @@ function guessByWords(v){
   const stress=(neg?(hi?7:6):(hi?3:2))+(neg?k:0),feel=(neg?3:7)+(neg?-k:k);
   return {mood:best.k,valence:best.x,energy:best.y,stress,feel,reply:DD[best.k]};
 }
+const READER='__READER__'; // 둥둥이 AI 판독 서버(Cloudflare Worker + Gemini)
 async function readMood(v){
-  const ai=await getAI();
-  if(ai){
+  if(READER.startsWith('https://')){
+    const ac=new AbortController();const tm=setTimeout(()=>ac.abort(),9000);
     try{
-      const p=`너는 기분 맞춤 플레이리스트 앱의 기분 판독기야. 사용자가 ${stage==='before'?'노래 듣기 전에':'추천 플리를 다 듣고 나서'} 자기 기분을 이렇게 말했어:\n"""${v}"""\n${stage==='after'&&before?`듣기 전 기록: 스트레스 ${before.s}/10, 기분 ${before.m}/10.\n`:''}말투·단어·맥락으로 판단해서 JSON 하나만 답해. 다른 글자 없이.\n{"mood":"신남|화남|설렘|몽글|평온|집중|지침|우울 중 하나","valence":-1~1 숫자(기분 나쁨~좋음),"energy":-1~1 숫자(차분~들뜸),"stress":0~10 정수,"feel":0~10 정수(기분 좋음 정도),"reply":"존댓말 한 문장, 35자 이내. ${stage==='before'?'공감 한마디 + 이 무드로 고른 이유':'달라진 점 짚어 주는 한마디'}. 이모지 없이"}`;
-      const r=await ai.json(p,{modelTier:'quick'});
-      if(r&&M.some(m=>m.k===r.mood))return r;
-    }catch(e){if(e?.code==='rate_limited')toast('잠깐 뒤에 다시 해 주세요')}
+      const res=await fetch(READER,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({text:v,stage,before}),signal:ac.signal});
+      if(res.ok){const r=await res.json();if(M.some(m=>m.k===r.mood))return r}
+      else if(res.status===429)toast('둥둥이가 잠깐 숨 고르는 중이야. 단어로 읽어 볼게');
+    }catch(e){}finally{clearTimeout(tm)}
   }
   return guessByWords(v);
 }
@@ -417,11 +462,13 @@ $('askForm').addEventListener('submit',async e=>{
 });
 // 페이지 안 재생 (유튜브 플레이어)
 let yt=null,ytOk=false,queue=[],qi=0,wantStart=-1;
+function setPP(on){const b=$('pp');b.innerHTML=on?PAUSE:PLAY;b.setAttribute('aria-label',on?'일시정지':'재생');document.body.classList.toggle('spinning',on)}
+const PAUSE='<svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 5h3.5v14H7zM13.5 5H17v14h-3.5z" fill="currentColor"/></svg>',PLAY='<svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5v14l11-7z" fill="currentColor"/></svg>';
 const curId=()=>queue[qi]?.s[2]||'';
 window.onYouTubeIframeAPIReady=()=>{
   yt=new YT.Player('yt',{width:'100%',height:'100%',playerVars:{playsinline:1,rel:0,modestbranding:1},events:{
     onReady:()=>{ytOk=true;if(wantStart>=0){const i=wantStart;wantStart=-1;playAt(i)}},
-    onStateChange:ev=>{if(ev.data===0)step(1);if(ev.data===1)$('pp').textContent='일시정지';if(ev.data===2)$('pp').textContent='재생'},
+    onStateChange:ev=>{if(ev.data===0)step(1);if(ev.data===1)setPP(true);if(ev.data===2)setPP(false)},
     onError:()=>{const t=queue[qi];toast(`「${t?t.s[0]:'이 곡'}」은 여기서 못 틀어서 넘길게요`);setTimeout(()=>step(1),800)}
   }});
 };
@@ -490,11 +537,12 @@ function doBefore(auto){
   toast(auto?'플리 골랐어. 플레이 눌러 봐~':'기록했어. 이제 플리 들어 봐~');
 }
 $('saveBefore').addEventListener('click',()=>doBefore(false));
+function ring(v){const c=2*Math.PI*52;const e=$('ringV');e.style.strokeDasharray=c;e.style.strokeDashoffset=c*(1-v/99)}
 function countUp(n){
   const el=$('score');
-  if(matchMedia('(prefers-reduced-motion: reduce)').matches){el.textContent=n;return}
+  if(matchMedia('(prefers-reduced-motion: reduce)').matches){el.textContent=n;ring(n);return}
   const t0=performance.now(),dur=1200;
-  const step=t=>{const p=Math.min(1,(t-t0)/dur);el.textContent=Math.round(n*(1-(1-p)**3));if(p<1)requestAnimationFrame(step)};
+  const step=t=>{const p=Math.min(1,(t-t0)/dur);{const v=Math.round(n*(1-(1-p)**3));el.textContent=v;ring(v)}if(p<1)requestAnimationFrame(step)};
   requestAnimationFrame(step);
 }
 $('saveAfter').addEventListener('click',()=>doAfter());
