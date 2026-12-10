@@ -125,6 +125,20 @@ button{border-radius:999px;font-weight:700}
 #mic.on{background:var(--soft);color:var(--ink);box-shadow:inset 0 0 0 1.5px var(--line)}
 .pin{z-index:1}
 .tag{z-index:2}
+.readhead{display:flex;gap:12px;align-items:center;margin-bottom:14px}
+.readhead .mini{width:44px;height:auto;flex:none;filter:drop-shadow(0 6px 8px rgba(90,80,220,.3))}
+.readhead.hop .mini{animation:hop .6s ease}
+.rh-t{font:400 clamp(19px,2.2vw,22px)/1.25 "Jua",sans-serif;margin:0;color:var(--ink)}
+.rh-s{margin:3px 0 0;font-size:14px;color:var(--sub);display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+.chip{background:var(--soft);border-radius:999px;padding:2px 10px;font-weight:700;color:var(--ink);white-space:nowrap}
+.chip.m{background:linear-gradient(135deg,var(--brand),var(--brand2));color:#fff}
+.map .pin{width:auto;height:auto;margin:0;left:50%;top:50%;transform:translate(-50%,-50%);display:inline-flex;align-items:center;gap:7px;padding:5px 13px 5px 5px;border:0;border-radius:999px;background:linear-gradient(135deg,var(--brand),var(--brand2));color:#fff;font:700 15px "Noto Sans KR",sans-serif;white-space:nowrap;z-index:3;box-shadow:0 0 0 7px color-mix(in srgb,var(--brand) 25%,transparent),0 10px 20px -8px rgba(60,40,200,.7);transition:left .55s cubic-bezier(.3,1.35,.5,1),top .55s cubic-bezier(.3,1.35,.5,1),opacity .3s}
+.map .pin b{width:20px;height:20px;border-radius:50%;background:#fff;box-shadow:inset 0 0 0 5px color-mix(in srgb,var(--brand) 35%,#fff)}
+.map.idle .pin{opacity:0}
+.map.reveal .pin{animation:drop .75s cubic-bezier(.3,1.4,.5,1)}
+@keyframes drop{0%{transform:translate(-50%,-260%) scale(.5);opacity:0}60%{opacity:1}100%{transform:translate(-50%,-50%) scale(1)}}
+.tag.under{opacity:0;pointer-events:none}
+.tag{transition:opacity .25s,transform .2s}
 #mic .dots{display:none;gap:3px;margin-right:6px;vertical-align:middle}
 #mic .dots i{width:6px;height:6px;border-radius:50%;background:var(--brand);display:block;animation:talk 1s ease-in-out infinite}
 #mic .dots i:nth-child(2){animation-delay:.15s;background:color-mix(in srgb,var(--brand) 70%,var(--sky))}
@@ -187,7 +201,11 @@ input[type=range]{accent-color:var(--brand)}
   </div>
   <div class="grid">
     <section aria-label="기분 고르기">
-      <div class="map" id="map" role="application" aria-label="기분 지도. 화살표 키로 움직일 수 있어요" tabindex="0">
+      <div class="readhead" id="readHead">
+        <img src="mascot.png" alt="" class="mini" width="168" height="222">
+        <div><p class="rh-t" id="readT">말해 주면 여기에 네 상태를 찍어 줄게</p><p class="rh-s" id="readS">지도를 직접 눌러서 골라도 돼</p></div>
+      </div>
+      <div class="map idle" id="map" role="application" aria-label="기분 지도. 화살표 키로 움직일 수 있어요" tabindex="0">
         <div class="cloud" id="cloud"></div>
         <div class="cross" style="left:50%;top:0;bottom:0;width:1px"></div>
         <div class="cross" style="top:50%;left:0;right:0;height:1px"></div>
@@ -196,7 +214,7 @@ input[type=range]{accent-color:var(--brand)}
         <span class="ax" style="left:10px;top:50%;transform:translateY(-50%)">별로</span>
         <span class="ax" style="right:10px;top:50%;transform:translateY(-50%)">좋음</span>
         <div id="tags"></div>
-        <div class="pin" id="pin"></div>
+        <div class="pin" id="pin"><b></b><span id="pinT"></span></div>
       </div>
       <p class="hint">가로는 기분, 세로는 에너지예요. 가운데 근처면 두 무드가 섞여 나와요.</p>
     </section>
@@ -300,7 +318,9 @@ function render(){
   const {a,b,mix}=pickSongs();
   document.documentElement.style.setProperty('--accent',a.c);
   pin.style.left=toPct(pos.x)+'%';pin.style.top=(100-toPct(pos.y))+'%';
-  document.querySelectorAll('.tag').forEach(t=>t.classList.toggle('on',+t.dataset.i===M.indexOf(a)));
+  $('pinT').textContent=mix?`${a.k}+${b.k}`:a.k;
+  const near=rank()[0];
+  document.querySelectorAll('.tag').forEach(t=>{const i=+t.dataset.i;t.classList.toggle('on',i===M.indexOf(a));t.classList.toggle('under',i===near.i&&near.d<.22)});
   $('moodName').textContent=mix?`${a.k} + ${b.k}`:a.k;
   $('why').textContent=mix?`${a.why}에 ${b.k} 조금 섞었어요`:a.why;
   cover(a,b);
@@ -319,11 +339,20 @@ function fromEvent(e){
 let dragging=false,last=0;
 map.addEventListener('pointerdown',e=>{
   const t=e.target.closest('.tag');
-  if(t){const m=M[+t.dataset.i];pos={x:m.x,y:m.y};render();return}
+  if(t){const m=M[+t.dataset.i];pos={x:m.x,y:m.y};render();manualRead();return}
   dragging=true;map.classList.add('drag');map.setPointerCapture(e.pointerId);fromEvent(e);render();
 });
 map.addEventListener('pointermove',e=>{if(!dragging)return;fromEvent(e);pin.style.left=toPct(pos.x)+'%';pin.style.top=(100-toPct(pos.y))+'%';const now=Date.now();if(now-last>180){last=now;render()}});
-const end=()=>{if(dragging){dragging=false;map.classList.remove('drag');render()}};
+const end=()=>{if(dragging){dragging=false;map.classList.remove('drag');render();manualRead()}};
+function manualRead(){map.classList.remove('idle');$('readT').textContent='여기가 지금 네 기분이구나!';$('readS').textContent=$('moodName').textContent+' 플리 골랐어'}
+function reveal(mood,s,f){
+  map.classList.remove('idle','reveal');void map.offsetWidth;map.classList.add('reveal');
+  $('readT').textContent='오늘 내 생각에 너의 상태는 이래~';
+  const rs=$('readS');rs.textContent='';
+  [[mood,'chip m'],['스트레스 '+s,'chip'],['기분 '+f,'chip']].forEach(([t,c])=>{const e=document.createElement('span');e.className=c;e.textContent=t;rs.appendChild(e)});
+  const rh=$('readHead');rh.classList.remove('hop');void rh.offsetWidth;rh.classList.add('hop');
+  if(innerWidth<820)map.closest('section').scrollIntoView({behavior:'smooth',block:'start'});
+}
 map.addEventListener('pointerup',end);map.addEventListener('pointercancel',end);
 map.addEventListener('keydown',e=>{
   const d={ArrowLeft:[-.1,0],ArrowRight:[.1,0],ArrowUp:[0,.1],ArrowDown:[0,-.1]}[e.key];
@@ -375,7 +404,7 @@ $('askForm').addEventListener('submit',async e=>{
   if(r.reply)say(String(r.reply).slice(0,80));
   if(stage==='before'){
     const m=M.find(x=>x.k===r.mood);
-    pos={x:clamp(r.valence,-1,1,m.x),y:clamp(r.energy,-1,1,m.y)};render();
+    pos={x:clamp(r.valence,-1,1,m.x),y:clamp(r.energy,-1,1,m.y)};render();reveal($('moodName').textContent,s,f);
     $('bS').value=s;$('bM').value=f;$('bSo').textContent=s;$('bMo').textContent=f;
     doBefore(true);
     stage='after';$('feel').value='';$('feel').placeholder='다 듣고 나니 어때? 예) 좀 풀렸어';$('feel').focus();go.textContent='점수 줘';
