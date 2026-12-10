@@ -148,6 +148,14 @@ li .go a{border-radius:999px;background:var(--card)}
 .res .delta b{color:#fff3c4}
 input[type=range]{accent-color:var(--brand)}
 .toast{border-radius:999px;background:linear-gradient(135deg,var(--brand),var(--brand2));color:#fff}
+.head{grid-template-columns:112px minmax(0,1fr);grid-template-areas:"c m" "c w" "a a";row-gap:4px;column-gap:16px}
+.head>div{display:contents}
+.cover{grid-area:c;width:112px;height:112px}
+.mood{grid-area:m;align-self:end}
+.why{grid-area:w;align-self:start;margin:0}
+.acts{grid-area:a;margin-top:12px}
+.acts .play{flex:1 1 auto;justify-content:center}
+.star{white-space:nowrap;display:inline-block}
 @media(max-width:560px){.hero{grid-template-columns:minmax(0,1fr);justify-items:center;text-align:left}.dd{width:120px;margin-bottom:-6px}.bubble::before{left:50%;top:-9px;margin-left:-11px}.bubble{width:100%}#micT{display:none}}
 @media(prefers-reduced-motion:reduce){.dd img{animation:none}}
 </style>
