@@ -246,6 +246,24 @@ body:not(.start) .check{animation-delay:.12s}
 @keyframes rise{from{opacity:0;transform:translateY(24px)}to{opacity:1;transform:none}}
 .rh-t{font-size:clamp(20px,2.4vw,24px)}
 @media(prefers-reduced-motion:reduce){.dd .nt{animation:none}body:not(.start) .grid,body:not(.start) .check{animation:none}}
+
+/* ── 결과 화면 정리 ── */
+@media(min-width:821px){.grid>section:first-child{position:sticky;top:24px}}
+.head{grid-template-columns:168px minmax(0,1fr);grid-template-areas:"c m" "c w" "a a";align-items:center;row-gap:6px}
+.head .mood{align-self:end;font-size:clamp(34px,4vw,44px);line-height:1.05;margin:0}
+.head .why{align-self:start;margin:0;font-size:15px;line-height:1.5;color:var(--muted)}
+.acts{display:flex;flex-wrap:nowrap;gap:8px;margin-top:18px}
+.acts .play{flex:1 1 auto;min-width:0}
+.acts #shuffle{flex:0 0 auto;white-space:nowrap}
+.acts .ib{flex:0 0 auto;width:48px;height:48px;padding:0;display:grid;place-items:center;border-radius:50%}
+li{grid-template-columns:28px minmax(0,1fr) auto;padding:12px 12px}
+li .t{font-size:16px;line-height:1.35;word-break:keep-all}
+li .star{display:inline-block;vertical-align:2px;margin-left:6px}
+li .go{gap:4px;opacity:.55;transition:opacity .2s}
+li:hover .go,li.pick .go,li.playing .go{opacity:1}
+li .go a{width:34px;height:34px;padding:0;display:grid;place-items:center;border-radius:50%;background:var(--card);border:1px solid var(--line)}
+li .go a:hover{transform:scale(1.08)}
+@media(max-width:480px){li .go a.sp{display:grid}.acts #shuffle{padding-inline:12px}.head{grid-template-columns:132px minmax(0,1fr)}}
 </style>
 </head>
 <body class="start">
@@ -293,7 +311,7 @@ body:not(.start) .check{animation-delay:.12s}
           <div class="acts">
             <button type="button" class="play" id="play"><svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 4.5v15l13-7.5z" fill="currentColor"/></svg>플레이</button>
             <button type="button" class="ghost" id="shuffle"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" style="vertical-align:-3px;margin-right:4px" aria-hidden="true"><path d="M20 11a8 8 0 1 0-2.3 5.7M20 4v7h-7"/></svg>다시 추천 받기</button>
-            <button type="button" class="ghost" id="copy">목록 복사</button>
+            <button type="button" class="ghost ib" id="copy" aria-label="목록 복사" title="목록 복사"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round" aria-hidden="true"><rect x="8" y="8" width="12" height="12" rx="3"/><path d="M16 8V6a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2h2"/></svg></button>
           </div>
         </div>
       </div>
@@ -394,7 +412,7 @@ function render(){
   $('list').innerHTML=list.map((v,i)=>{
     const q=encodeURIComponent(v.s[0]+' '+v.s[1]);
     const yt=v.s[2]?`https://www.youtube.com/watch?v=${v.s[2]}`:`https://music.youtube.com/search?q=${q}`;
-    return `<li class="${i===top?'pick':''}${v.s[2]&&v.s[2]===curId()?' playing':''}" data-i="${i}"><span class="n">${i+1}</span><span><span class="t">${esc(v.s[0])}${i===top?'<span class="star">오늘의 한 곡</span>':''}</span><br><span class="a">${esc(v.s[1])}</span></span><span class="go"><a href="${yt}" target="_blank" rel="noopener">유튜브</a><a class="sp" href="https://open.spotify.com/search/${q}" target="_blank" rel="noopener">스포티파이</a></span></li>`;
+    return `<li class="${i===top?'pick':''}${v.s[2]&&v.s[2]===curId()?' playing':''}" data-i="${i}"><span class="n">${i+1}</span><span><span class="t">${esc(v.s[0])}${i===top?'<span class="star">오늘의 한 곡</span>':''}</span><br><span class="a">${esc(v.s[1])}</span></span><span class="go"><a class="yt" href="${yt}" target="_blank" rel="noopener" aria-label="유튜브에서 열기" title="유튜브"><svg width="16" height="16" viewBox="0 0 24 24" aria-hidden="true"><rect x="2" y="5" width="20" height="14" rx="4" fill="#FF0033"/><path d="M10 9v6l5-3z" fill="#fff"/></svg></a><a class="sp" href="https://open.spotify.com/search/${q}" target="_blank" rel="noopener" aria-label="스포티파이에서 찾기" title="스포티파이"><svg width="16" height="16" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10" fill="#1DB954"/><path d="M7 9.5c3.5-1 7.5-.6 10.3 1M7.6 12.6c2.9-.8 6-.4 8.4.9M8.2 15.4c2.3-.6 4.5-.3 6.4.7" stroke="#fff" stroke-width="1.6" fill="none" stroke-linecap="round"/></svg></a></span></li>`;
   }).join('');
   try{localStorage.setItem('moodPos',JSON.stringify(pos))}catch(e){}
 }
@@ -428,25 +446,59 @@ map.addEventListener('keydown',e=>{
 let stage='before',aiP=null;
 
 const clamp=(v,a,b,d)=>{v=Number(v);return Number.isFinite(v)?Math.max(a,Math.min(b,v)):d};
-const POS=['풀렸','풀린','나아','좋아졌','좋아','괜찮','가벼','시원','편해','살 것 같','기분 좋','행복','웃'];
-const NEG=['그대로','여전','더 안 좋','별로','최악','짜증','우울','힘들','피곤','슬퍼','모르겠'];
-function strength(v){let k=0;['너무','완전','진짜','엄청','개','미친','죽겠','최고','최악','!!'].forEach(w=>{if(v.includes(w))k++});['좀','조금','약간','살짝'].forEach(w=>{if(v.includes(w))k--});return Math.max(-1,Math.min(2,k))}
-const DD={신남:'텐션 좋다! 더 신나게 가 보자~',화남:'많이 열받았구나. 시원하게 터뜨리자!',설렘:'뭔가 두근두근하네? 설레는 곡 골랐어~',몽글:'몽글몽글한 날이구나. 살살 달래 줄게',평온:'여유로운 하루네. 잔잔하게 이어 갈게',집중:'집중 모드! 말 없는 곡으로 도와줄게',지침:'오늘 진짜 고생했다. 쉬어 가는 곡 골랐어',우울:'울고 싶을 땐 같이 있어 줄게'};
+// ── 규칙 판독: 단어 사전 + 부정 + 세기 ──
+const LEX={
+ 신남:['신나','신난','신남','신났','좋아','최고','짱','대박','행복','기뻐','기쁘','월급','여행','주말','파티','텐션','ㅋㅋ','하하','기분 좋','들떠','신이','축하','합격','성공','놀러','불금','개꿀','룰루'],
+ 화남:['화나','화남','화났','화가','짜증','빡','열받','억울','분노','싫어','어이없','미치겠','짱나','킹받','욕 나','터질','부글'],
+ 설렘:['설레','설렘','썸','데이트','고백','두근','연애','기대돼','기대 돼','기대된','보고 싶어 죽','좋아하는 사람','첫만남','소개팅'],
+ 몽글:['그리','추억','옛날','몽글','비 와','비와','비가','비 오','감성','새벽','보고 싶','생각나','아련','센치','눈 와','눈이 와','가을','노을'],
+ 평온:['평온','편안','편해','여유','산책','쉬는 날','카페','느긋','괜찮','잔잔','차분','평화','휴가','늦잠','따뜻','힐링'],
+ 집중:['집중','공부','시험','일해','일하','작업','과제','마감','코딩','회의','야근','업무','보고서','독서','책 읽'],
+ 지침:['피곤','지쳐','지친','지침','힘들','힘듦','졸려','졸리','번아웃','기운','녹초','수고','퇴근','쉬고 싶','늘어져','무기력','귀찮','현타','방전'],
+ 우울:['우울','슬퍼','슬프','눈물','울고','울었','헤어','이별','외로','혼자','허전','공허','서운','속상','상처','ㅠㅠ','ㅜㅜ','망했','떨어졌','실패']
+};
+const STRESS=['스트레스','압박','걱정','불안','마감','시험','눈치','빡세','바빠','바쁘','미치겠','터질'];
+const IMP=['풀렸','풀린','나아','좋아졌','가벼','시원','살 것 같','편해졌','괜찮아졌','힐링','위로','개운','웃','신나','좋아'];
+const WORSE=['더 우울','더 힘들','더 짜증','더 피곤','별로','그대로','여전','모르겠','똑같','안 풀','안 나아','안 좋'];
+const LINES={
+ 신남:['텐션 좋다! 더 신나게 가 보자~','오늘 날이구나! 흥 터지는 곡 골랐어','좋은 일 있었지? 같이 들썩이자'],
+ 화남:['많이 열받았구나. 시원하게 터뜨리자!','속 끓이지 말고 소리로 날려 버려','그럴 만했어. 세게 가는 곡으로 골랐어'],
+ 설렘:['뭔가 두근두근하네? 설레는 곡 골랐어~','기대되는 일 있구나! 몽글몽글 달달하게','설레는 마음 그대로 이어 줄게'],
+ 몽글:['몽글몽글한 날이구나. 살살 달래 줄게','그리운 마음엔 이런 곡이 딱이야','생각 많은 밤엔 천천히 들어 봐'],
+ 평온:['여유로운 하루네. 잔잔하게 이어 갈게','편안한 지금 그대로, 느긋한 곡으로','숨 고르기 좋은 곡들 골랐어'],
+ 집중:['집중 모드! 말 없는 곡으로 도와줄게','머리 맑게, 방해 안 되는 곡으로','하나만 끝내 보자. 옆에서 틀어 줄게'],
+ 지침:['오늘 진짜 고생했다. 쉬어 가는 곡 골랐어','많이 지쳤구나. 토닥토닥 해 줄게','오늘은 그냥 늘어져도 돼'],
+ 우울:['울고 싶을 땐 같이 있어 줄게','괜찮아, 오늘은 슬퍼해도 돼','마음 무거운 날엔 이런 곡이 위로가 돼']
+};
+const pick=a=>a[Math.floor(Math.random()*a.length)];
+function strength(v){let k=0;['너무','완전','진짜','엄청','개','미친','죽겠','최악','!!','ㅠㅠㅠ','ㅋㅋㅋ'].forEach(w=>{if(v.includes(w))k++});['좀','조금','약간','살짝','그냥'].forEach(w=>{if(v.includes(w))k--});return Math.max(-1,Math.min(2,k))}
+const negated=(v,w)=>{const i=v.indexOf(w);if(i<0)return false;const pre=v.slice(Math.max(0,i-3),i),post=v.slice(i,i+w.length+4);return /안\s?$|못\s?$/.test(pre)||/지\s?않|지\s?못|진\s?않/.test(post)};
+function analyze(v){
+  const sc={};M.forEach(m=>sc[m.k]=0);
+  for(const k in LEX){for(const w of LEX[k]){if(!v.includes(w))continue;const m=M.find(x=>x.k===k);
+    if(negated(v,w)){if(m.x>0)sc['우울']+=.8;else sc['평온']+=.5}else sc[k]+=1}}
+  const tot=Object.values(sc).reduce((a,b)=>a+b,0);
+  return {sc,tot};
+}
 function guessByWords(v){
   const k=strength(v);
   if(stage==='after'&&before){
-    const p=POS.filter(w=>v.includes(w)).length,n=NEG.filter(w=>v.includes(w)).length;
-    let ds=0,dm=0,rep;
-    if(p>n){ds=-(2+k);dm=1+Math.max(0,k);rep='듣고 나서 많이 가벼워졌네!'}
-    else if(n>p){ds=v.includes('더')?1:0;dm=v.includes('더')?-1:0;rep='아직 무거워 보여. 다른 무드로 한 번 더 가 볼까?'}
-    else{ds=-1;dm=0;rep='조금은 나아진 것 같아!'}
+    const i=IMP.filter(w=>v.includes(w)&&!negated(v,w)).length,w=WORSE.filter(x=>v.includes(x)).length;
+    let ds,dm,rep;
+    if(i>w){ds=-(3+k);dm=2+Math.max(0,k);rep=pick(['듣고 나서 많이 가벼워졌네!','표정 풀린 게 여기까지 보여','좋아, 효과 있었다!'])}
+    else if(w>i){ds=v.includes('더')?1:0;dm=v.includes('더')?-1:0;rep=pick(['아직 무거워 보여. 다른 무드로 한 번 더 가 볼까?','괜찮아, 한 번에 안 풀릴 수도 있어'])}
+    else{ds=-1;dm=1;rep='조금은 나아진 것 같아!'}
     return {mood:'평온',valence:0,energy:0,stress:before.s+ds,feel:before.m+dm,reply:rep};
   }
-  let best=null,sc=0;M.forEach(m=>{const s=m.kw.filter(w=>v.includes(w)).length;if(s>sc){sc=s;best=m}});
-  if(!best)return null;
-  const neg=best.x<0,hi=best.y>0;
-  const stress=(neg?(hi?7:6):(hi?3:2))+(neg?k:0),feel=(neg?3:7)+(neg?-k:k);
-  return {mood:best.k,valence:best.x,energy:best.y,stress,feel,reply:DD[best.k]};
+  const {sc,tot}=analyze(v);
+  if(!tot)return {mood:'몽글',valence:-.05,energy:.05,stress:5,feel:5,reply:'음… 딱 집히진 않네. 무난한 곡부터 골라 볼게, 지도 눌러서 바꿔도 돼'};
+  let x=0,y=0;M.forEach(m=>{x+=m.x*sc[m.k];y+=m.y*sc[m.k]});x/=tot;y/=tot;
+  const amp=1+.18*k;x=Math.max(-1,Math.min(1,x*amp));y=Math.max(-1,Math.min(1,y*amp));
+  const top=M.slice().sort((a,b)=>sc[b.k]-sc[a.k])[0];
+  const sw=STRESS.filter(w=>v.includes(w)).length;
+  const stress=Math.round(5-3.5*x+(x<0?1.5*y:-.5)+Math.max(0,k)+sw*1.2);
+  const feel=Math.round(5+4*x+(x>=0?k:-k));
+  return {mood:top.k,valence:x,energy:y,stress,feel,reply:pick(LINES[top.k])};
 }
 const READER='__READER__'; // 둥둥이 AI 판독 서버(Cloudflare Worker + Gemini)
 async function readMood(v){
