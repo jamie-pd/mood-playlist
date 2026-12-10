@@ -160,6 +160,15 @@ input[type=range]{accent-color:var(--brand)}
       <p class="name">둥둥이</p>
       <h1>오늘 기분 어때?</h1>
       <p class="say" id="reply">말해 주면 기분이 더 UP 되게 내가 노래 골라 줄게~</p>
+      <form class="ask" id="askForm">
+        <input id="feel" type="text" placeholder="예) 퇴근했는데 너무 피곤해" autocomplete="off" aria-label="지금 기분 말하기">
+        <button type="button" class="ghost" id="mic"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="vertical-align:-3px;margin-right:4px" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg><span id="micT">말로 하기</span></button>
+        <button type="submit" id="go">골라 줘</button>
+      </form>
+    </div>
+  </div>
+  <div class="grid">
+    <section aria-label="기분 고르기">
       <div class="map" id="map" role="application" aria-label="기분 지도. 화살표 키로 움직일 수 있어요" tabindex="0">
         <div class="cloud" id="cloud"></div>
         <div class="cross" style="left:50%;top:0;bottom:0;width:1px"></div>
